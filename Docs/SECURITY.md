@@ -2,6 +2,16 @@
 
 ---
 
+> **Implementation status (local demonstrator):** The code now provides a
+> development bypass plus an opt-in API-key/RBAC adapter, assignment checks,
+> in-process rate limiting, data-minimised local audit logs, local retention,
+> and runtime-deletion receipts. The architecture described below remains the
+> production target; it is not active until the human-owned gates in
+> [PRODUCTION_ACTIVATION_CHECKLIST.md](PRODUCTION_ACTIVATION_CHECKLIST.md) are
+> completed.
+
+---
+
 ## 1. Security Principles
 
 - **Privacy by Design**: Minimal data collection, purpose limitation, consent-first
@@ -39,10 +49,8 @@ Service-level RBAC check
 | Role | Permissions |
 |---|---|
 | `farmer` | Read/write own digital twin, submit images, view own recommendations |
-| `extension_officer` | Read digital twins of assigned farmers, broadcast advisories |
-| `fpo_admin` | View anonymized cluster analytics for their FPO |
-| `policy_analyst` | Read-only access to anonymized district/state aggregates |
-| `system_admin` | Full access to configuration, no access to farmer PII by default |
+| `extension_officer` | Read digital twins of assigned farmers (by region), HITL queue |
+| `system_admin` | Full configuration, audit, sync, and farmer access for operations |
 
 ### Service-to-Service Auth
 - All internal service communication uses **mTLS** (mutual TLS) via Istio
@@ -307,4 +315,3 @@ sasyaai:admin:config         - Configure system parameters (admin)
 | Lodge complaint | Email: privacy@sasyaai.ai | Acknowledged in 24 hours |
 
 **Grievance Officer**: [Name], privacy@sasyaai.ai, +91-XXXXX-XXXXX
-

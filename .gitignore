@@ -8,6 +8,9 @@
 # 📄 DOCUMENTATION (tracked in git)
 # ─────────────────────────────────────────────────────────────────
 
+# Editor-local configuration
+.cursor/
+
 # ─────────────────────────────────────────────────────────────────
 # 🐍 PYTHON / BACKEND (FastAPI + Celery + Agents)
 #    services/
@@ -48,11 +51,14 @@ env/
 .env
 .env.local
 .env.*.local
+.env.*
+!.env.example
+!.env.*.example
 
 # ─────────────────────────────────────────────────────────────────
 # 🤖 AI / ML MODEL ARTIFACTS
 #    models/
-#    ├── yolov8_npss/        → Fine-tuned YOLOv8 (pest detection)
+#    ├── yolov8_npss/        → YOLO11 plant-disease ONNX (local only)
 #    ├── efficientnet_b4/    → Disease severity grading
 #    ├── lstm_yield/         → Time-series yield forecasting
 #    ├── tft_weather/        → Temporal Fusion Transformer
@@ -61,6 +67,10 @@ env/
 #    ├── coqui_tts/          → Text-to-speech models
 #    ├── embeddings/         → sentence-transformers + FAISS index
 #    └── llm_gguf/           → Quantized Llama 3.2 for edge
+#
+#    Vision: preprocess + pixel CV always; ONNX when best.onnx exists.
+#    Never commit .pt/.onnx (100MB+). See Docs/VISION_PIPELINE.md and
+#    python scripts/setup_vision.py
 # ─────────────────────────────────────────────────────────────────
 *.pt
 *.pth
@@ -73,7 +83,21 @@ env/
 *.gguf
 *.safetensors
 *.bin
-models/
+# This is intentionally rooted: application modules such as
+# backend/app/models/ are source code and must remain trackable.
+# Track only small docs/labels under model folders — never weight files.
+/models/**
+!/models/yolov8_npss/
+!/models/yolov8_npss/README.md
+!/models/yolov8_npss/labels.yaml
+!/models/pest/
+!/models/pest/labels.yaml
+/models/yolov8_npss/*.pt
+/models/yolov8_npss/*.onnx
+/models/yolov8_npss/**/*.pt
+/models/yolov8_npss/**/*.onnx
+/models/pest/*.pt
+/models/pest/*.onnx
 checkpoints/
 runs/
 wandb/
@@ -88,6 +112,8 @@ tensorboard_logs/
 #    │   ├── agristack/      → Farmer registry + land records (JSON)
 #    │   ├── soil_health/    → Soil Health Card database
 #    │   ├── npss_images/    → Pest/disease labeled images (~50K)
+#    │                         (raw NPSS — not used by current stub CV;
+#    │                          see Docs/VISION_PIPELINE.md)
 #    │   ├── weather_imd/    → IMD NetCDF/CSV archives
 #    │   ├── enam_prices/    → Market price feed snapshots
 #    │   ├── satellite/      → Sentinel-2, ResourceSat GeoTIFFs
@@ -97,7 +123,9 @@ tensorboard_logs/
 #    ├── embeddings/         → FAISS vector indices
 #    └── cache/              → Redis dump files, temp processing
 # ─────────────────────────────────────────────────────────────────
-data/
+data/*
+!data/seed/
+!data/seed/**
 *.csv
 *.tsv
 *.parquet
@@ -211,6 +239,8 @@ nosetests.xml
 test-results/
 junit.xml
 playwright-report/
+playwright/.cache/
+blob-report/
 
 # ─────────────────────────────────────────────────────────────────
 # 📓 NOTEBOOKS & EXPERIMENTS
@@ -259,3 +289,11 @@ tmp/
 temp/
 logs/
 *.log
+
+# Local reference material retained outside the repository history.
+ignore/
+
+# Hackathon reviewer credentials (never commit real/local copies)
+REVIEWER_CREDENTIALS.md
+.local/
+.local/**
